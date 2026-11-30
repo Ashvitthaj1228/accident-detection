@@ -1,0 +1,9 @@
+Backend/.venv/
+Backend/__pycache__/
+Backend/*.py[cod]
+Backend/data/
+Backend/models/
+__pycache__/
+*.py[cod]
+.env
+Backend/*.pem

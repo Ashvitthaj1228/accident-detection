@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d15">
+  <meta name="description" content="RoadPulse smart road safety and accident monitoring dashboard prototype.">
+  <title>RoadPulse | Accident Detection</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="RoadPulse home">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M8 37 17 18Q20 12 27 12H37Q41 12 39 17L32 25H23"
+            fill="none" stroke="currentColor" stroke-width="5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 25 15 38M29 29 26 36"
+            fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-dasharray="2 4"/>
+        </svg>
+      </span>
+      <span class="brand-name">Road<span>Pulse</span>
+        <small>SMARTER ROADS. SAFER LIVES.</small>
+      </span>
+    </a>
+
+    <p class="nav-label">WORKSPACE</p>
+    <nav class="navigation" aria-label="Main navigation">
+      <button class="nav active" data-view="overview"><span>◇</span> Overview</button>
+      <button class="nav" data-view="cameras"><span>▣</span> Live Cameras</button>
+      <button class="nav" data-view="incidents"><span>⚠</span> Incident Center <b class="nav-count" id="navAlertCount">02</b></button>
+      <button class="nav" data-view="analytics"><span>▥</span> Traffic Analytics</button>
+    </nav>
+
+    <p class="nav-label control-label">CONTROL PANEL</p>
+    <label class="field-label" for="city">MONITORING CITY</label>
+    <select id="city">
+      <option>Chennai</option>
+      <option>Bengaluru</option>
+      <option>Mumbai</option>
+      <option>Delhi</option>
+    </select>
+
+    <div class="side-status">
+      <span class="status-dot"></span>
+      <div><strong>DEMO SYSTEM ONLINE</strong><small>Frontend simulation</small></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="side-mini"><span>RP</span><div>RoadPulse<small>Student Project · 2026</small></div></div>
+      <p>SMART ROAD SAFETY<br>MONITORING PLATFORM</p>
+    </div>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">SMART CITY SURVEILLANCE</span>
+        <h1 id="pageTitle">Command Center</h1>
+      </div>
+      <div class="top-right">
+        <span class="demo-tag"><i></i> DEMO MODE</span>
+        <time id="clock">--:--:--</time>
+        <div class="avatar" title="RoadPulse">RP</div>
+      </div>
+    </header>
+
+    <section class="welcome" id="welcome">
+      <div class="welcome-copy">
+        <span class="eyebrow cyan">INTELLIGENT ROAD SAFETY SYSTEM</span>
+        <h2>See the road.<br><span>Prevent the next incident.</span></h2>
+        <p>Monitor camera feeds, track traffic and review incident alerts from one command center.</p>
+      </div>
+      <div class="radar" aria-label="Animated RoadPulse radar graphic">
+        <div class="radar-sweep"></div>
+        <div class="radar-ring ring-one"></div>
+        <div class="radar-ring ring-two"></div>
+        <div class="radar-ring ring-three"></div>
+        <span>RP</span>
+        <i class="radar-dot dot-one"></i>
+        <i class="radar-dot dot-two"></i>
+        <i class="radar-dot dot-three"></i>
+      </div>
+      <div class="welcome-bottom">
+        <span>⌖ <b id="cityLabel">CHENNAI, INDIA</b></span>
+        <span>▣ <b>4 CAMERA CHANNELS</b></span>
+        <span>◇ <b>SIMULATED DATA</b></span>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Dashboard statistics">
+      <article class="metric">
+        <div class="metric-top"><span>ACTIVE CAMERAS</span><b>▣</b></div>
+        <strong>04</strong><small class="good">● Demo feeds available</small>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>VEHICLES TRACKED</span><b>⌁</b></div>
+        <strong id="vehicleCount">018</strong><small class="good">● Animated tracking</small>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>INCIDENT RECORDS</span><b>⚠</b></div>
+        <strong id="incidentCount">02</strong><small class="warning">Sample alerts only</small>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>ROAD DENSITY</span><b>▥</b></div>
+        <strong id="density">64%</strong><small>Illustrative estimate</small>
+      </article>
+    </section>
+
+    <section id="cameraSection" class="content-section">
+      <div class="section-title">
+        <div><h3>Surveillance Network</h3><p>Select a camera to inspect its animated feed.</p></div>
+        <span class="live-label"><i></i> MONITORING</span>
+      </div>
+      <div class="camera-grid" id="cameraGrid"></div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel" id="mapPanel">
+        <div class="panel-head">
+          <div><h3>City Traffic Map</h3><p>Search and explore locations</p></div>
+          <span class="tag" id="mapCity">CHENNAI</span>
+        </div>
+        <form class="map-tools" id="mapSearchForm">
+          <div class="map-search-wrap">
+            <label class="visually-hidden" for="mapSearch">Search for a road, street, city, or place</label>
+            <input id="mapSearch" type="search" placeholder="Search roads, streets, or places" autocomplete="off" aria-controls="mapSearchResults" required>
+            <div class="map-search-results" id="mapSearchResults" role="listbox" aria-label="Map search results" hidden></div>
+          </div>
+          <button class="btn secondary" id="mapSearchButton" type="submit">Search</button>
+          <button class="btn secondary" id="locateMe" type="button" title="Ask permission to show your current location">⌖ My location</button>
+        </form>
+        <div class="map" id="roadMap" role="application" aria-label="Interactive OpenStreetMap"></div>
+        <p class="map-status" id="mapStatus" role="status" aria-live="polite">Loading OpenStreetMap…</p>
+        <div class="map-camera-controls" aria-label="Demo camera selectors">
+          <span>DEMO CAMERAS</span>
+          <button class="pin" data-index="0" type="button" aria-label="Select demo camera 1">CAM-01</button>
+          <button class="pin" data-index="1" type="button" aria-label="Select demo camera 2">CAM-02</button>
+          <button class="pin" data-index="2" type="button" aria-label="Select demo camera 3">CAM-03</button>
+          <button class="pin" data-index="3" type="button" aria-label="Select demo camera 4">CAM-04</button>
+        </div>
+        <small class="map-disclaimer">Map data © OpenStreetMap contributors; location search by Nominatim. Camera selectors are demo-only; no verified incident coordinates are available for markers.</small>
+      </article>
+
+      <article class="panel" id="incidentPanel">
+        <div class="panel-head">
+          <div><h3>Incident Center</h3><p>Example alerts for presentation</p></div>
+          <span class="tag red-tag" id="alertBadge">02 ALERTS</span>
+        </div>
+        <div class="alerts" id="alerts" aria-live="polite"></div>
+        <form class="upload-form" id="analysisForm">
+          <label class="upload-label" for="analysisImage">UPLOAD ROAD PHOTO</label>
+          <input
+            id="analysisImage"
+            name="image"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            aria-describedby="uploadNote"
+            required
+          >
+          <small class="upload-note" id="uploadNote">Choose a JPG, JPEG, PNG, or WEBP image. The selected filename appears here.</small>
+          <div class="camera-capture">
+            <button class="btn secondary" id="cameraStartBtn" type="button">Use camera</button>
+            <video id="cameraPreview" autoplay muted playsinline hidden></video>
+            <div class="camera-controls">
+              <button class="btn primary" id="captureAnalyzeLaptopBtn" type="button" hidden disabled>Capture &amp; Analyze Laptop Frame</button>
+            </div>
+            <small class="upload-note" id="laptopCaptureStatus" role="status" aria-live="polite" hidden></small>
+            <div class="phone-camera-connect">
+              <button class="btn secondary" id="connectPhoneBtn" type="button">Connect Phone Camera</button>
+            </div>
+            <section class="phone-camera-panel" id="phoneCameraPanel" aria-labelledby="phoneCameraTitle" hidden>
+              <div class="phone-camera-heading">
+                <h4 id="phoneCameraTitle">Phone Camera</h4>
+                <span class="phone-camera-status" id="phoneCameraStatus" role="status" aria-live="polite">Not connected</span>
+              </div>
+              <video id="phonePreview" autoplay muted playsinline hidden aria-label="Live phone camera preview"></video>
+              <div class="camera-controls">
+                <button class="btn primary" id="capturePhoneBtn" type="button" hidden>Capture phone frame</button>
+                <button class="btn primary" id="captureAnalyzePhoneBtn" type="button" hidden disabled>Capture &amp; Analyze Phone Frame</button>
+                <button class="btn secondary" id="retakePhoneBtn" type="button" hidden>Retake phone frame</button>
+                <button class="btn secondary" id="reconnectPhoneBtn" type="button">Reconnect / show QR</button>
+                <button class="btn secondary" id="disconnectPhoneBtn" type="button">Disconnect phone</button>
+              </div>
+              <small class="upload-note">Phone video streams directly between browsers. Capture a still to review it, or capture and analyze one frame now. Analysis is button-triggered; continuous video analysis is not provided.</small>
+            </section>
+            <img id="capturedPreview" alt="Captured road photo preview" hidden>
+            <div class="camera-controls">
+              <button class="btn primary" id="captureBtn" type="button" hidden>Capture photo</button>
+              <button class="btn secondary" id="retakeBtn" type="button" hidden>Retake</button>
+            </div>
+          </div>
+          <button class="btn primary" id="analyzeBtn" type="submit">Analyze image</button>
+        </form>
+        <div class="analysis-result" id="analysisResult" role="status" aria-live="polite">
+          Select a JPEG, PNG, or WEBP image to begin. Images are processed without being retained.
+        </div>
+        <div class="history-heading">RECENT IMAGE ANALYSES</div>
+        <div class="analysis-history" id="analysisHistory" aria-live="polite">
+          No image analyses yet.
+        </div>
+        <div class="panel-actions">
+          <button class="btn secondary" id="clearBtn">Clear list</button>
+          <button class="btn primary" id="addBtn">＋ Simulate alert</button>
+        </div>
+      </article>
+    </section>
+
+    <dialog class="phone-pair-dialog" id="phonePairDialog" aria-labelledby="phonePairTitle">
+      <div class="phone-pair-dialog-head">
+        <div><h3 id="phonePairTitle">Connect Phone Camera</h3><p>Scan this temporary QR code on your phone.</p></div>
+        <button class="video-action" id="closePhonePairDialog" type="button" aria-label="Close pairing dialog">Close</button>
+      </div>
+      <img id="phonePairQr" alt="Temporary phone camera pairing QR code" hidden>
+      <p class="phone-pair-status" id="phonePairStatus" role="status" aria-live="polite"></p>
+      <label class="phone-pair-label" for="phonePairUrl">Or open this link on your phone (same Wi-Fi):</label>
+      <div class="phone-pair-controls">
+        <input id="phonePairUrl" type="url" readonly aria-label="Phone camera pairing link">
+        <button class="btn secondary" id="copyPhoneLinkBtn" type="button">Copy link</button>
+      </div>
+      <button class="btn secondary" id="newPhonePairBtn" type="button">Create new pairing QR</button>
+      <small class="upload-note">Pairing link expires after 10 minutes. Camera access on phones requires HTTPS and a trusted certificate.</small>
+    </dialog>
+
+    <section class="panel activity-panel" id="activityPanel">
+      <div class="panel-head">
+        <div><h3>System Activity</h3><p>Recent dashboard events</p></div>
+        <span class="tag">LOCAL DEMO</span>
+      </div>
+      <div id="activity" class="activity" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <span>ROADPULSE</span> · ACCIDENT DETECTION SYSTEM · FRONTEND PROTOTYPE
+      <p>Vehicle tracking, incident alerts and map markers are simulated. No live AI detection is connected.</p>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
